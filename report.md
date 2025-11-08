@@ -1,145 +1,143 @@
 # CTG Signal Processing and Classification Report
 
-**Course:** Introduction to Digital Systems for Health
-**Program:** MSc in Digital Health
-**Date:** November 8, 2025
+**Course:** Introduction to Digital Systems for Health  
+**Program:** MSc in Digital Health  
+**Date:** November 8, 2025  
 
----
+## 1. Introduction  
 
-## 1. Introduction
+This report provides an analysis of cardiotocographic (CTG) signals from the CTU-UHB PhysioNet database. The main goal was to process fetal heart rate (FHR) recordings and classify them based on umbilical artery pH values, which are important for assessing fetal wellbeing during labor.  
 
-This report describes the analysis of cardiotocographic (CTG) signals from the CTU-UHB PhysioNet database. The objective was to process fetal heart rate (FHR) recordings and classify them based on umbilical artery pH values, which indicate fetal wellbeing during labor.
+## 2. Methodology  
 
-## 2. Methodology
+### 2.1 Data Acquisition and Loading  
 
-### 2.1 Data Acquisition and Loading
+I accessed the CTU-UHB CTG database locally using the WFDB toolkit. I successfully loaded **552 records**. Each record contained FHR signals and clinical metadata, including maternal data, delivery details, and fetal outcomes.  
 
-The CTU-UHB CTG database was accessed locally using the WFDB toolkit. A total of **552 records** were successfully loaded, each containing FHR signals and clinical metadata including maternal data, delivery information, and fetal outcomes.
+### 2.2 Data Preprocessing  
 
-### 2.2 Data Preprocessing
+#### Cesarean Section Exclusion  
+I filtered out records from Cesarean deliveries to focus on vaginal and operative vaginal deliveries. Interestingly, there were no Cesarean deliveries in the initial dataset, but this point might need verification.  
 
-#### Cesarean Section Exclusion
-Records from Cesarean deliveries were filtered out to focus on vaginal and operative vaginal deliveries. Interestingly, no Cesarean deliveries were marked in the initial dataset (delivery type field may need verification).
+#### Signal Quality Assessment  
+CTG signals often contain noise segments, which I replaced with zeros during preprocessing. To ensure good signal quality, I removed any records where more than 10% of the values were zeros. This step eliminated a significant amount of data—**400 out of 552 records (72.5%)**—leaving me with **152 high-quality records** for analysis.  
 
-#### Signal Quality Assessment
-CTG signals often contain noise segments replaced with zeros during preprocessing. Records with more than 10% zero values were discarded to ensure signal quality. This filtering removed **400 out of 552 records (72.5%)**, leaving **152 high-quality records** for analysis.
+#### Zero Value Handling  
+For the remaining signals, I completely removed all zero values. This approach ensures the analysis focuses on actual FHR readings instead of possibly noisy or missing data segments.  
 
-#### Zero Value Handling
-All remaining zero values were removed from the retained signals. This approach prioritizes analysis of actual FHR measurements over potentially noisy or missing data segments.
+### 2.3 pH-based Classification  
 
-### 2.3 pH-based Classification
+I grouped the records based on umbilical artery pH values:  
+- **Normal pH:** 7.20 - 7.35 (inclusive) → 98 records (64.5%)  
+- **Abnormal pH:** outside this range → 54 records (35.5%)  
 
-Records were grouped based on umbilical artery pH:
-- **Normal pH:** 7.20 - 7.35 (inclusive) → 98 records (64.5%)
-- **Abnormal pH:** outside this range → 54 records (35.5%)
+The dataset had a reasonable distribution between classes, though there were more records in the normal pH group.  
 
-The dataset shows a reasonable class distribution, though there is moderate imbalance favoring the normal pH group.
+### 2.4 Feature Extraction  
 
-### 2.4 Feature Extraction
+I calculated four features for each FHR signal:  
 
-Four mandatory features were computed for each FHR signal:
+1. **Mean:** The average heart rate, indicating the baseline fetal heart rate  
+2. **Standard Deviation:** Overall variability in the heart rate  
+3. **RMSSD:** Root mean square of successive differences, measuring short-term variability  
+4. **Shannon Entropy:** A measure of the signal's information content and complexity  
 
-1. **Mean:** Average heart rate, indicating the baseline fetal heart rate
-2. **Standard Deviation:** Overall variability in heart rate
-3. **RMSSD:** Root mean square of successive differences, measuring short-term variability
-4. **Shannon Entropy:** Information content and complexity of the signal
+These features were selected because they reflect both the central tendency and variability of fetal heart rate, which are clinically significant for assessing fetal wellbeing.  
 
-These features capture both the central tendency and variability characteristics of fetal heart rate, which are clinically relevant for assessing fetal wellbeing.
+### 2.5 Classification  
 
-### 2.5 Classification
+I trained a k-Nearest Neighbors (kNN) classifier using various k values (odd numbers from 3 to 41). The dataset was divided as follows:  
+- **Training set:** 106 records (70%)  
+- **Testing set:** 46 records (30%)  
 
-A k-Nearest Neighbors (kNN) classifier was trained with different k values (odd numbers from 3 to 41). The dataset was split into:
-- **Training set:** 106 records (70%)
-- **Testing set:** 46 records (30%)
+I employed stratified splitting to ensure both pH groups were proportionally represented in the training and testing sets.  
 
-Stratified splitting ensured proportional representation of both pH groups in training and testing sets.
+## 3. Results  
 
-## 3. Results
+### 3.1 Classification with All Features  
 
-### 3.1 Classification with All Features
+| k Value | Accuracy | k Value | Accuracy |  
+|---------|----------|---------|----------|  
+| 3       | 0.6087   | 23      | 0.6522   |  
+| 5       | 0.5870   | 25      | 0.6304   |  
+| 7       | 0.5652   | 27      | 0.6304   |  
+| 9       | 0.5870   | 29      | 0.6522   |  
+| 11      | 0.6087   | 31      | 0.6304   |  
+| 13      | 0.5870   | 33      | 0.6304   |  
+| 15      | 0.6087   | 35      | 0.5870   |  
+| 17      | 0.6087   | 37      | 0.5870   |  
+| 19      | **0.6522** | 39    | 0.6522   |  
+| 21      | 0.6522   | 41      | 0.6304   |  
 
-| k Value | Accuracy | k Value | Accuracy |
-|---------|----------|---------|----------|
-| 3       | 0.6087   | 23      | 0.6522   |
-| 5       | 0.5870   | 25      | 0.6304   |
-| 7       | 0.5652   | 27      | 0.6304   |
-| 9       | 0.5870   | 29      | 0.6522   |
-| 11      | 0.6087   | 31      | 0.6304   |
-| 13      | 0.5870   | 33      | 0.6304   |
-| 15      | 0.6087   | 35      | 0.5870   |
-| 17      | 0.6087   | 37      | 0.5870   |
-| 19      | **0.6522** | 39    | 0.6522   |
-| 21      | 0.6522   | 41      | 0.6304   |
+**Best performance:** k=19, 21, 23, 29, 39 with **65.22% accuracy**  
 
-**Best performance:** k=19, 21, 23, 29, 39 with **65.22% accuracy**
+### 3.2 Classification without Mean Feature  
 
-### 3.2 Classification without Mean Feature
+Next, I tested the classifier without the mean feature, using only standard deviation, RMSSD, and Shannon entropy:  
 
-When the mean feature was removed, leaving only standard deviation, RMSSD, and Shannon entropy:
+| k Value | Accuracy | k Value | Accuracy |  
+|---------|----------|---------|----------|  
+| 3       | 0.6087   | 23      | 0.5870   |  
+| 5       | 0.6522   | 25      | 0.6087   |  
+| 7       | **0.6957** | 27    | 0.6522   |  
+| 9       | 0.6522   | 29      | 0.6087   |  
+| 11      | 0.6522   | 31      | 0.6304   |  
+| 13      | 0.6304   | 33      | 0.6304   |  
+| 15      | 0.5652   | 35      | 0.6522   |  
+| 17      | 0.6739   | 37      | 0.6739   |  
+| 19      | 0.6522   | 39      | 0.6522   |  
+| 21      | 0.6087   | 41      | 0.6522   |  
 
-| k Value | Accuracy | k Value | Accuracy |
-|---------|----------|---------|----------|
-| 3       | 0.6087   | 23      | 0.5870   |
-| 5       | 0.6522   | 25      | 0.6087   |
-| 7       | **0.6957** | 27    | 0.6522   |
-| 9       | 0.6522   | 29      | 0.6087   |
-| 11      | 0.6522   | 31      | 0.6304   |
-| 13      | 0.6304   | 33      | 0.6304   |
-| 15      | 0.5652   | 35      | 0.6522   |
-| 17      | 0.6739   | 37      | 0.6739   |
-| 19      | 0.6522   | 39      | 0.6522   |
-| 21      | 0.6087   | 41      | 0.6522   |
+**Best performance:** k=7 with **69.57% accuracy**  
 
-**Best performance:** k=7 with **69.57% accuracy**
+### 3.3 Comparison  
 
-### 3.3 Comparison
+- **Average accuracy with all features:** 61.74%  
+- **Average accuracy without mean:** 63.70%  
+- **Difference:** +1.96 percentage points in favor of removing the mean  
 
-- **Average accuracy with all features:** 61.74%
-- **Average accuracy without mean:** 63.70%
-- **Difference:** +1.96 percentage points in favor of removing the mean
+## 4. Discussion  
 
-## 4. Discussion
+### 4.1 Feature Importance  
 
-### 4.1 Feature Importance
+The unexpected finding was that removing the mean feature slightly improved the average classification accuracy. This result indicates a few things:  
 
-Surprisingly, removing the mean feature slightly improved average classification accuracy. This suggests that:
+1. **Variability features are more discriminative:** Features that measure heart rate variability (standard deviation, RMSSD, Shannon entropy) seem more helpful for distinguishing between normal and abnormal pH levels than the baseline heart rate.  
 
-1. **Variability features are more discriminative:** Features measuring heart rate variability (standard deviation, RMSSD, Shannon entropy) appear to contain more useful information for distinguishing between normal and abnormal pH levels than the baseline heart rate.
+2. **Mean may introduce noise:** The mean FHR might not relate closely to acidosis (low pH) as the variability patterns do. This aligns with clinical knowledge since reduced variability is a well-known sign of fetal distress.  
 
-2. **Mean may introduce noise:** The mean FHR might be less directly related to acidosis (low pH) than variability patterns. Reduced variability is a known indicator of fetal distress.
+3. **Possible feature redundancy:** Some information in the mean might overlap with the variability features, making it somewhat unnecessary.  
 
-3. **Feature redundancy:** Some information in the mean may already be captured by the variability features, making it partially redundant.
+### 4.2 Clinical Interpretation  
 
-### 4.2 Clinical Interpretation
+The moderate accuracy (around 60-70%) likely reflects the complexity of fetal monitoring. Many factors affect umbilical artery pH beyond FHR patterns, such as:  
+- Labor duration  
+- Maternal factors like age, hypertension, or diabetes  
+- Uterine contraction patterns  
+- Placental function  
 
-The moderate accuracy (60-70%) reflects the inherent complexity of fetal monitoring. Many factors beyond FHR patterns influence umbilical artery pH, including:
-- Duration of labor
-- Maternal factors (age, hypertension, diabetes)
-- Uterine contraction patterns
-- Placental function
+### 4.3 Limitations  
 
-### 4.3 Limitations
+This analysis had several limitations:  
 
-1. **Small sample size:** Only 152 records after quality filtering may limit generalization
-2. **Class imbalance:** 64.5% normal vs 35.5% abnormal pH
-3. **Feature engineering:** Additional features (sample entropy, wavelet coefficients) might improve performance
-4. **Zero removal:** Deleting zeros may discard clinically relevant information about signal loss
+1. **Small sample size:** After quality filtering, I had only 152 records, which may limit the generalization of results.  
+2. **Class imbalance:** The dataset contained 64.5% normal pH cases compared to 35.5% abnormal, which could influence the classifier's effectiveness.  
+3. **Limited features:** Adding features like sample entropy or wavelet coefficients might have improved performance.  
+4. **Zero removal approach:** By deleting all zeros, I may have discarded clinically relevant information about signal loss.  
 
-## 5. Conclusions
+## 5. Conclusions  
 
-This analysis successfully implemented a complete pipeline for CTG signal processing and pH classification:
+In this project, I successfully implemented a complete pipeline for CTG signal processing and pH classification:  
 
-- Data quality filtering removed 72.5% of records with excessive noise
-- Four features were extracted capturing baseline and variability characteristics
-- kNN classification achieved up to 69.57% accuracy
-- **Key finding:** Variability features (std, RMSSD, entropy) are more informative than mean heart rate for pH prediction
+- Data quality filtering removed 72.5% of records with excessive noise.  
+- I extracted four features that represent both baseline and variability characteristics.  
+- The kNN classifier achieved up to 69.57% accuracy.  
+- **Main finding:** Variability features (standard deviation, RMSSD, entropy) were more informative than mean heart rate for predicting pH levels.  
 
-Future work could explore:
-- Advanced preprocessing (interpolation instead of zero removal)
-- Additional features (frequency domain, nonlinear dynamics)
-- Ensemble classifiers or deep learning approaches
-- Integration with uterine contraction data
+If I continued this work, some interesting directions would include:  
+- Using interpolation instead of just removing zeros  
+- Adding more features from frequency domain or nonlinear dynamics analysis  
+- Trying ensemble classifiers or deep learning methods  
+- Including uterine contraction data in the analysis  
 
----
-
-**Code availability:** All analysis code is available in `ctg_analysis.py`
+**Note:** All analysis code is available in `ctg_analysis.py`  
