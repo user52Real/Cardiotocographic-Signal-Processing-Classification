@@ -1,0 +1,22 @@
+# Dataset (large files)
+ctu-uhb-ctgdb/
+
+# Project notes and requirements
+ProgrammingProject.md
+prompt.md
+
+# Python virtual environment
+env/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# OS files
+.DS_Store
+*.swp
+*.swo
+*~
