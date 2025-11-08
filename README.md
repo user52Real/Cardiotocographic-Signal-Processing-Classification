@@ -7,12 +7,10 @@ This project analyzes cardiotocographic (CTG) signals from the CTU-UHB PhysioNet
 ```
 ds4health-c2-course/
 ├── ctg_analysis.py          # Main analysis script
-├── report.md                # Project report (2-3 pages)
+├── report.docx              # Report
 ├── README.md                # This file
-├── ProgrammingProject.md    # Assignment requirements
-├── prompt.md                # Project notes
-├── ctu-uhb-ctgdb/          # Dataset directory
-│   └── 1.0.0/              # PhysioNet CTU-UHB records
+├── ctu-uhb-ctgdb/           # Dataset directory
+│   └── 1.0.0/               # PhysioNet CTU-UHB records
 └── env/                     # Python virtual environment
 ```
 
@@ -107,11 +105,6 @@ The script prints:
 - **Best accuracy with all features:** 65.22% (k=19, 21, 23, 29, 39)
 - **Best accuracy without mean:** 69.57% (k=7)
 - **Key finding:** Variability features are more discriminative than mean
-
-## Author
-
-MSc in Digital Health student
-Course: Introduction to Digital Systems for Health
 
 ## Dataset Citation
 
