@@ -1,0 +1,71 @@
+CTG Signal Analysis Results
+================================================================================
+
+Total records: 552
+Vaginal deliveries: 506
+Clean signals (<=10% zeros): 151
+Records with pH labels: 151
+Valid records after feature extraction: 151
+
+Features extracted (4): mean, std, rmssd, shannon_entropy
+
+kNN Classification Results (WITH mean feature):
+----------------------------------------
+k =  3  |  Accuracy = 0.6087
+k =  5  |  Accuracy = 0.6957
+k =  7  |  Accuracy = 0.6304
+k =  9  |  Accuracy = 0.5870
+k = 11  |  Accuracy = 0.6522
+k = 13  |  Accuracy = 0.5870
+k = 15  |  Accuracy = 0.5870
+k = 17  |  Accuracy = 0.6304
+k = 19  |  Accuracy = 0.5870
+k = 21  |  Accuracy = 0.6087
+k = 23  |  Accuracy = 0.6087
+k = 25  |  Accuracy = 0.6304
+k = 27  |  Accuracy = 0.6304
+k = 29  |  Accuracy = 0.6087
+k = 31  |  Accuracy = 0.6087
+k = 33  |  Accuracy = 0.6304
+k = 35  |  Accuracy = 0.6522
+k = 37  |  Accuracy = 0.6522
+k = 39  |  Accuracy = 0.6522
+k = 41  |  Accuracy = 0.6304
+
+Best k: 5 | Accuracy: 0.6957
+
+kNN Classification Results (WITHOUT mean feature):
+----------------------------------------
+k =  3  |  Accuracy = 0.6304
+k =  5  |  Accuracy = 0.6304
+k =  7  |  Accuracy = 0.6522
+k =  9  |  Accuracy = 0.6739
+k = 11  |  Accuracy = 0.6957
+k = 13  |  Accuracy = 0.6739
+k = 15  |  Accuracy = 0.6739
+k = 17  |  Accuracy = 0.6522
+k = 19  |  Accuracy = 0.6522
+k = 21  |  Accuracy = 0.6304
+k = 23  |  Accuracy = 0.6739
+k = 25  |  Accuracy = 0.6522
+k = 27  |  Accuracy = 0.6522
+k = 29  |  Accuracy = 0.6522
+k = 31  |  Accuracy = 0.6522
+k = 33  |  Accuracy = 0.6522
+k = 35  |  Accuracy = 0.6522
+k = 37  |  Accuracy = 0.6522
+k = 39  |  Accuracy = 0.6522
+k = 41  |  Accuracy = 0.6522
+
+Best k: 11 | Accuracy: 0.6957
+
+Observation: Removing the mean feature slightly IMPROVES accuracy (unexpected!).
+Average accuracy difference: +0.0315
+
+Classifier Comparison:
+----------------------------------------
+kNN (k=7)            | Accuracy = 0.6304
+Naive Bayes          | Accuracy = 0.6304
+SVM (RBF)            | Accuracy = 0.6087
+Random Forest        | Accuracy = 0.5652
+Decision Tree        | Accuracy = 0.5435
